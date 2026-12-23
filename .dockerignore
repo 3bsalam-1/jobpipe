@@ -1,0 +1,14 @@
+.env
+data/
+.venv*/
+.git/
+.superpowers/
+**/__pycache__/
+.pytest_cache/
+profile/profile.yaml
+profile/profile.md
+profile/policy.yaml
+emails/
+docs/reviews/
+*.pdf
+*.docx

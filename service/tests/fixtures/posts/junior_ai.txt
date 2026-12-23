@@ -1,0 +1,18 @@
+We're Hiring: Junior AI Engineer 🤖
+📍 Location: Cairo, Egypt
+💼 Employment Type: Full-Time
+What you will do:
+• Help build and test AI and Machine Learning features.
+• Clean and prepare datasets.
+• Support model training and evaluation.
+• Work with Python and common ML libraries.
+• Write down experiments and results.
+What we ask for:
+• Bachelor's degree in Computer Science, AI, or a related field.
+• 0–2 years of experience in AI/ML or related projects.
+• Good knowledge of Python.
+• Basics of Machine Learning and Deep Learning.
+• TensorFlow, PyTorch, or Scikit-learn is a plus.
+• Good English.
+If you are interested, send your cv to
+Hana.omar@software-house.example

@@ -1,0 +1,14 @@
+A publishing group is looking for an #AI_Engineer for its digital team.
+• Location: Giza
+🎯 Your work:
+ * Build and deploy AI tools that save the teams time.
+ * Create automation workflows and small proofs of concept.
+ * Build generative AI features with prompt engineering and RAG.
+ * Connect AI components to the ERP and CRM.
+✅ Requirements:
+ * 3–5 years of experience in software, data, or machine-learning engineering, including 2+ years with AI in production.
+ * Python and REST API integration.
+ * Generative AI, prompt design, RAG, and evaluation of outputs.
+ * Bachelor’s degree in a technical field.
+ * Azure AI services (preferred).
+📥 Send us your CV: Sana.Adel@publishing-group.example

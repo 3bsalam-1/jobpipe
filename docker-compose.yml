@@ -1,0 +1,173 @@
+# Every container gets only the variables it uses (not the whole .env), runs without extra privileges, and the
+# Python services and the WhatsApp forwarder run as a normal user. On Linux, `data/` must be writable by uid 1000.
+# The three readers handle text from strangers, so each sees only its own folder: not the database, the drafts or another login.
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+x-service-build: &service-build
+  context: .
+  dockerfile: service/Dockerfile
+
+services:
+  service:
+    <<: *hardening
+    build: *service-build
+    environment:
+      DATA_DIR: /data
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-}
+      READER_API_KEY: ${READER_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_PRIMARY_MODEL: ${LLM_PRIMARY_MODEL:-}
+      LLM_FALLBACK_MODEL: ${LLM_FALLBACK_MODEL:-}
+      LLM_EXTRA_MODELS: ${LLM_EXTRA_MODELS:-}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-}
+      LLM_LOCAL_BASE_URL: ${LLM_LOCAL_BASE_URL:-}
+      LLM_LOCAL_MODEL: ${LLM_LOCAL_MODEL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-}
+      OPENROUTER_MODELS: ${OPENROUTER_MODELS:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_MODELS: ${CLOUDFLARE_MODELS:-}
+      DAILY_SEND_CAP: ${DAILY_SEND_CAP:-}
+      DAILY_CARD_CAP: ${DAILY_CARD_CAP:-}
+      REDO_ATTEMPTS: ${REDO_ATTEMPTS:-}
+      REDO_WAIT_SECONDS: ${REDO_WAIT_SECONDS:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - ./data:/data
+      - ./profile:/app/profile:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/docs').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.6.5@sha256:6e4fa8f08d4f8f6b338692a5ca0fa352a3ba619eeea6f0be86032a0548aec770
+    <<: *hardening
+    environment:
+      GENERIC_TIMEZONE: Africa/Cairo
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set it in .env}
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      SEND_WEBHOOK_SECRET: ${SEND_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - service
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:5678/healthz || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  approver:
+    <<: *hardening
+    build: *service-build
+    command: ["python", "-m", "jobpipe.approval_bot"]
+    environment:
+      DATA_DIR: /data
+      SERVICE_URL: http://service:8000
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-}
+      SEND_WEBHOOK_SECRET: ${SEND_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      DAILY_SEND_CAP: ${DAILY_SEND_CAP:-}
+      SUMMARY_HOUR: ${SUMMARY_HOUR:-}
+      SUMMARY_TIMEZONE: ${SUMMARY_TIMEZONE:-}
+    volumes:
+      - ./data:/data
+    depends_on:
+      - service
+    healthcheck:
+      test: ["CMD", "python", "-m", "jobpipe.health", "check", "approver", "180"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  listener:
+    <<: *hardening
+    build: *service-build
+    command: ["python", "-m", "jobpipe.telegram_listener"]
+    environment:
+      DATA_DIR: /data
+      N8N_INGEST_URL: http://n8n:5678/webhook/ingest
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+      TELEGRAM_CHANNELS: ${TELEGRAM_CHANNELS:-}
+    volumes:
+      - ./data/listener:/data
+    healthcheck:
+      test: ["CMD", "python", "-m", "jobpipe.health", "check", "listener", "300"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    profiles: ["ingest"]
+    restart: unless-stopped
+
+  wuzzuf:
+    <<: *hardening
+    build: *service-build
+    command: ["python", "-m", "jobpipe.wuzzuf"]
+    environment:
+      DATA_DIR: /data
+      SERVICE_URL: http://service:8000
+      READER_API_KEY: ${READER_API_KEY:-}
+      WUZZUF_INTERVAL_MINUTES: ${WUZZUF_INTERVAL_MINUTES:-}
+      WUZZUF_MAX_PAGES: ${WUZZUF_MAX_PAGES:-}
+    volumes:
+      - ./data/wuzzuf:/data
+    depends_on:
+      service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "jobpipe.health", "check", "wuzzuf", "300"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    profiles: ["ingest"]
+    restart: unless-stopped
+
+  whatsapp:
+    <<: *hardening
+    build: ./whatsapp
+    hostname: whatsapp
+    environment:
+      WA_DATA_DIR: /data
+      N8N_INGEST_URL: http://n8n:5678/webhook/ingest
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      WHATSAPP_CHANNELS: ${WHATSAPP_CHANNELS:-}
+      WHATSAPP_POLL_SECONDS: ${WHATSAPP_POLL_SECONDS:-}
+    volumes:
+      - ./data/whatsapp:/data
+    shm_size: "1gb"
+    healthcheck:
+      test: ["CMD", "node", "-e", "try { process.exit(Date.now() - require('fs').statSync('/data/heartbeat-whatsapp').mtimeMs < 900000 ? 0 : 1) } catch (e) { process.exit(1) }"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    profiles: ["ingest"]
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

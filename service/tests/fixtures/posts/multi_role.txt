@@ -1,0 +1,31 @@
+🚀 WE'RE HIRING — PART-TIME ENGINEERS
+
+📌 All positions require 2–3 years of experience.
+
+1. Full-Stack TypeScript Developer
+Node.js, NestJS, React
+PostgreSQL, Redis
+Docker
+2. DevOps Engineer
+Linux, Docker
+CI/CD, AWS
+Monitoring
+3. QA Automation Engineer
+Playwright
+API and regression testing
+4. Python / AI Engineer – SampleAI
+Python, FastAPI
+LangGraph
+LLM and agent workflows
+RAG / embeddings
+Natural-Language-to-SQL
+5. Application Security Engineer
+RBAC and secrets management
+OWASP principles
+Security reviews
+
+📩 How to Apply
+
+Please send your CV  to:  n.hassan@solutions.example
+
+Feel free to share this with a friend.

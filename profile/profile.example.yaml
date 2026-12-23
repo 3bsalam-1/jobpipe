@@ -1,0 +1,170 @@
+# Example profile for the job-application pipeline: an invented person, invented jobs, invented numbers. Copy this file
+# to profile/profile.yaml and replace every value with your own facts. The pipeline only ever writes from what is in this
+# file, so keep it true and in plain English. profile/profile.yaml is git-ignored; never commit it.
+name: Sam Example
+email: sam@example.com
+phone: "+20 100 000 0000"
+location_display: Cairo, Egypt        # what the CV and emails show as your location
+avoid_terms: [Springfield, Legacy Studio]   # words the writer must never use (a place you hide, a project you removed)
+hide_in_cv: [Springfield]                   # words removed from the CV text (with the comma before them)
+links:
+  LinkedIn: https://www.linkedin.com/in/sam-example/
+  GitHub: https://github.com/sam-example
+  Portfolio: https://sam-example.github.io/
+  Kaggle: https://www.kaggle.com/samexample
+summary:
+  ai_engineer: >-
+    AI Engineer who turns messy documents and support questions into useful tools. Works mostly with
+    RAG, LangChain and FastAPI, and likes small services that are easy to test and to run.
+  cv_engineer: >-
+    Computer Vision Engineer who builds inspection tools for warehouses and farms with YOLOv8 and
+    OpenCV, from labelling the first photos to running the model on site.
+  ai_instructor: >-
+    AI Instructor who teaches beginners to write Python and train their first models, with
+    examples taken from paid client projects.
+email_text:
+  headline:
+    ai_engineer: AI Engineer
+    cv_engineer: Computer Vision Engineer
+    ai_instructor: AI Instructor
+  intro:
+    ai_engineer: "I am an AI Engineer who studied Physics at Example University. I build document search and support tools with Python, LangChain, and FastAPI."
+    cv_engineer: "I am a Computer Vision Engineer who studied Physics at Example University. I build visual inspection tools with Python, YOLOv8, and OpenCV."
+    ai_instructor: "I am an AI Instructor at Example Academy. I teach Python and machine learning to beginners, and I use examples from my own client projects."
+  other_experience:
+    ai_engineer: "Beyond my graduation project, I maintain small open-source tools for search and for cleaning scanned pages."
+    cv_engineer: "I also know how to put a model behind a FastAPI service and keep it running."
+    ai_instructor: "I plan each lesson around one small program that students finish in class."
+  letter_experience:
+    ai_engineer: "I have built search, support, and reporting tools that people use at work every day."
+    cv_engineer: "I also know how to put a model behind a FastAPI service and keep it running."
+    ai_instructor: "I plan each lesson around one small program that students finish in class."
+  project:                              # the project each role category features in the email
+    ai_engineer: HabitSync
+    cv_engineer: Defect Detector
+experience:                             # newest first; the CV prints "text", emails use the plain "email" line
+  - title: AI Instructor
+    company: Example Academy, Springfield
+    period: Nov 2025 – Present
+    email_name: "AI Instructor, Example Academy (now)"   # how an email names this job
+    bullets:
+      - text: >-
+          Teach an evening course in Python, computer vision and LLM basics to 18 career changers.
+        tags: [instructor, cv, llm]
+        email: "I teach an evening course in Python, computer vision, and LLM basics to 18 career changers."
+      - text: >-
+          Wrote a 12-week lab book in which every lab ends with a working program.
+        tags: [instructor]
+        email: "I wrote a 12-week lab book in which every lab ends with a working program."
+  - title: AI Engineer
+    company: Acme AI (Remote)
+    period: Jan 2025 – Oct 2025
+    email_name: "AI Engineer, Acme AI (2025)"
+    bullets:
+      - text: >-
+          Built a question-answering assistant over 4,000 equipment manuals with an LLM; every answer
+          links to the page it came from.
+        tags: [llm, backend]
+        email: "I built an LLM assistant that answers questions from 4,000 equipment manuals and links each answer to its page."
+      - text: >-
+          Moved document search from keywords to embeddings and kept the index fresh with a nightly job.
+        tags: [llm, rag, backend]
+        email: "I moved document search from keywords to embeddings and kept the index fresh with a nightly job."
+      - text: >-
+          Wrote a tool that sorts incoming support tickets by topic and urgency.
+        tags: [llm, backend]
+      - text: >-
+          Set up a shared prompt library with a small test set for each prompt.
+        tags: [agents]
+      - text: Replaced a manual release checklist with GitHub Actions.
+        tags: [backend]
+  - title: Freelance Python Developer
+    company: Remote
+    period: Jun 2021 – Dec 2024
+    email_name: "Freelance Python Developer (2021 to 2024)"
+    bullets:
+      - text: >-
+          Built a camera check for a packing line that flags torn labels, with YOLOv8, OpenCV and OCR.
+        tags: [cv, ocr, backend]
+        email: "I built a camera check for a packing line that flags torn labels, with YOLOv8, OpenCV, and OCR."
+      - text: >-
+          Wrote a chatbot for a hotel group that answers booking questions in Arabic and English.
+        tags: [llm, backend]
+      - text: >-
+          Built RAG pipelines with LangChain for two law offices, one on ChromaDB and one on Pinecone,
+          each behind FastAPI in Docker.
+        tags: [rag, llm, backend]
+        email: "I built RAG pipelines with LangChain for two law offices, one on ChromaDB and one on Pinecone, each behind FastAPI in Docker."
+projects:                               # facts only; "blurb", "points" and "outro" feed the featured-project email block
+  - name: Defect Detector
+    description: >-
+      Finds scratches on metal plates with YOLOv8; trained on 2,600 photos I labelled, exported to
+      ONNX to run on a small computer beside the line.
+    url: https://github.com/sam-example/defect-detector
+    tags: [cv]
+    email_heading: "Project: Defect Detector"
+    blurb: "Defect Detector finds scratches on metal plates. I built it with YOLOv8 and OpenCV:"
+    points:
+      - "I took and labelled 2,600 photos for the training set."
+      - "The model runs on a small computer beside the production line with ONNX."
+      - "A simple web page shows the operator each plate that needs a second look."
+    summary_sentence: "For example, my Defect Detector project finds scratches on metal plates with YOLOv8, and it runs beside the production line."
+  - name: Receipt Reader
+    description: >-
+      Straightens photos of shop receipts with OpenCV before Tesseract OCR reads the totals, improving
+      accuracy by 12% on a test set of 300 photos.
+    url: https://github.com/sam-example/receipt-reader
+    tags: [cv, ocr]
+  - name: Agent Notes
+    description: >-
+      Command-line helper that lets a coding agent keep notes between sessions in plain text files.
+    url: https://github.com/sam-example/agent-notes
+    tags: [agents, llm]
+  - name: Museum Guide API
+    description: >-
+      FastAPI service that answers visitors' questions from a museum catalogue with RAG and Pinecone.
+    url: https://github.com/sam-example/museum-guide-api
+    tags: [rag, llm, backend]
+  - name: Parcel Tracker
+    description: >-
+      Small Django site that collects parcel updates from several couriers on one page.
+    url: https://github.com/sam-example/parcel-tracker
+    tags: [backend]
+  - name: Leaf Doctor
+    description: >-
+      PyTorch classifier for 9 tomato leaf diseases, with a phone-friendly web page.
+    url: https://github.com/sam-example/leaf-doctor
+    tags: [cv, backend]
+  - name: Bird Call Finder
+    description: >-
+      Finds bird calls in long field recordings by comparing spectrogram images.
+    url: https://github.com/sam-example/bird-call-finder
+    tags: [cv]
+  - name: HabitSync
+    description: >-
+      Habit tracker (graduation project) that suggests a reminder time for each habit with a decision
+      tree, trained on a survey of 140 students.
+    student: true                       # a study project: in emails only for internship and fresh-graduate posts
+    tags: [ml, backend]
+    email_heading: "Graduation Project: HabitSync"
+    blurb: "HabitSync is a habit tracker that learns when to remind you. It was my graduation project:"
+    points:
+      - "A decision tree suggests the best reminder time for each habit."
+      - "I trained it on a survey of 140 students that I ran myself."
+      - "I compared it with a fixed reminder time to check that it helps."
+    outro: "I also wrote the small web app that the students used to test it."
+    summary_sentence: "In my graduation project, HabitSync, I trained a decision tree that suggests when to remind people of a habit."
+skills:
+  "LLMs & Search": [LangChain, RAG, Hugging Face Transformers, prompt engineering, OpenAI API, Ollama, embeddings, ChromaDB, Pinecone]
+  "Machine Learning & Vision": [PyTorch, scikit-learn, YOLOv8, OpenCV, object detection, OCR pipelines, image labelling]
+  "Backend & Delivery": [FastAPI, Django, Docker, GitHub Actions, ONNX, PostgreSQL]
+  "Languages & Tools": [Python, SQL, JavaScript, Pandas, Linux, Git, pytest]
+education:
+  - degree: B.Sc. in Physics
+    school: Example University, Springfield
+    detail: Top third of the class
+    period: Jun 2021
+certifications:
+  - Example Cloud Practitioner — Example Cloud, Mar 2025
+  - Teaching Adults Online — Example Institute, Oct 2025
+languages: ["Arabic (native)", "English (professional)"]

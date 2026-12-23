@@ -1,0 +1,15 @@
+[project]
+name = "jobpipe"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn", "pydantic>=2", "pydantic-settings", "openai",
+  "reportlab", "pyyaml", "telethon", "httpx", "pypdf", "tzdata",
+]
+[project.optional-dependencies]
+dev = ["pytest"]
+[tool.setuptools.packages.find]
+include = ["jobpipe*"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = ["live: hits real LLM providers"]

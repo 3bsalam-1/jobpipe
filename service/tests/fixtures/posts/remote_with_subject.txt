@@ -1,0 +1,18 @@
+🚀 WE ARE HIRING: AI ENGINEER (100% REMOTE) 🚀
+Help us build models and agents that take over repetitive office work.
+📍 Location: 100% Remote
+💼 Experience: 2–5 years
+🎓 Education: a degree in computer science or a data-related field
+🕒 Type: full-time
+🛠️ Your work
+✅ Train and deploy machine learning and deep learning models
+✅ Clean and prepare large datasets
+✅ Serve models with Flask or FastAPI
+✅ Run pipelines with MLflow and Airflow on a cloud provider
+🧠 Your skills
+🔹 Python with Pandas, Scikit-learn, and TensorFlow or PyTorch
+🔹 CNNs and Transformers
+🔹 SQL and Docker
+⭐ Nice to have: LLM, NLP or computer vision projects
+📥 Send your resume to [asha.rao@remote-group.example] with the subject line “AI Engineer – Your Name”.
+#Hiring #AIEngineer #RemoteJobs

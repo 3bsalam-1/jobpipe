@@ -1,0 +1,267 @@
+{
+  "id": "jobpipe-alerts",
+  "name": "Job pipeline: board alerts",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 500,
+        "simple": true,
+        "filters": {
+          "q": "from:(noreply@glassdoor.com OR donotreply@jobalert.indeed.com OR jobalerts-noreply@linkedin.com OR jobs-noreply@linkedin.com) newer_than:7d"
+        }
+      },
+      "name": "Recent alert emails",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        300,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://service:8000/alerts/pending",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.SERVICE_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ids: $input.all().map((m) => m.json.id) }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Which are new",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        300
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      },
+      "name": "Read email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://service:8000/alerts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.SERVICE_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message_id: $('Which are new').item.json.id, sender: ($json.from && $json.from.value && $json.from.value[0] ? $json.from.value[0].address : ''), subject: $json.subject || '', html: $json.html || '', text: $json.text || '' }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Process alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Quiet on a single hiccup: speaks when two runs in a row fail, then at most every 6 hours.\nconst s = $getWorkflowStaticData('global'), now = Date.now(), min = 60000;\nconst gap = now - (s.lastFailure || 0);\nif (gap < 5 * min) return [];            // another step or email of the same run\ns.lastFailure = now;\nif (gap > 25 * min || now - (s.warnedAt || 0) < 360 * min) return [];\ns.warnedAt = now;\nreturn [{ json: {} }];"
+      },
+      "name": "Warn once",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: '⚠️ Job alert emails could not be read twice in a row. I try again every 15 minutes, and nothing is lost for 7 days. If this message comes back, check that the service is running and that Gmail is connected in n8n.' }) }}",
+        "options": {}
+      },
+      "name": "Tell the owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Recent alert emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recent alert emails": {
+      "main": [
+        [
+          {
+            "node": "Which are new",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which are new": {
+      "main": [
+        [
+          {
+            "node": "Read email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read email": {
+      "main": [
+        [
+          {
+            "node": "Process alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process alert": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Warn once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warn once": {
+      "main": [
+        [
+          {
+            "node": "Tell the owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+We are hiring a Senior QA Automation Engineer (Cairo, on-site).
+Requirements: 5+ years of experience with Selenium, Playwright, API testing and CI pipelines.
+Send your CV to hr@qa-house.example

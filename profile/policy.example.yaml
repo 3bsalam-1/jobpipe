@@ -1,0 +1,158 @@
+# Matching rules. Copy to profile/policy.yaml and edit; the real file is gitignored.
+# max_min_years: the most years of experience a job may ask for as its minimum.
+# home_label and home_places: your region; a job whose location names none of the places is skipped unless it is remote.
+# ambiguous_places: home names that also exist abroad ("Alexandria, VA"); they only count when no place abroad is named.
+# abroad_places: words that mark a location as outside your region.
+# senior_title_words: title words that mark a role as too senior when its years are not stated.
+# judge_candidate: who you are, for the AI fit check (skills, stacks you avoid, roles you want, where you can work).
+max_min_years: 3
+home_label: Egypt
+senior_title_words: [senior, sr, lead, principal, staff, head, manager, director, architect, chief, vp, أول, كبير, كبيرة, مدير, مديرة, رئيس]
+ambiguous_places: [alexandria, october, sheikh zayed, الإسكندرية, أكتوبر, الشيخ زايد, الشرقية, الغربية]
+home_places:
+  - egypt
+  - cairo
+  - giza
+  - alexandria
+  - maadi
+  - mohandseen
+  - mohandessin
+  - nasr city
+  - heliopolis
+  - new cairo
+  - 6th of october
+  - october
+  - sheikh zayed
+  - ismailia
+  - mansoura
+  - tanta
+  - suez
+  - smart village
+  - dokki
+  - agouza
+  - zamalek
+  - obour
+  - 10th of ramadan
+  - new capital
+  - hurghada
+  - damietta
+  - port said
+  - assiut
+  - fayoum
+  - sharqia
+  - zagazig
+  - sharm el sheikh
+  - luxor
+  - aswan
+  - banha
+  - 6 october
+  - مصر
+  - القاهرة
+  - الجيزة
+  - الإسكندرية
+  - المعادي
+  - المهندسين
+  - مدينة نصر
+  - التجمع
+  - الرحاب
+  - مدينتي
+  - السادس من أكتوبر
+  - 6 أكتوبر
+  - أكتوبر
+  - الشيخ زايد
+  - القرية الذكية
+  - العاصمة الإدارية
+  - الدقي
+  - العجوزة
+  - الزمالك
+  - العبور
+  - العاشر من رمضان
+  - الإسماعيلية
+  - السويس
+  - بورسعيد
+  - المنصورة
+  - الدقهلية
+  - طنطا
+  - الغربية
+  - الشرقية
+  - الزقازيق
+  - القليوبية
+  - بنها
+  - المنوفية
+  - دمياط
+  - الفيوم
+  - بني سويف
+  - المنيا
+  - أسيوط
+  - سوهاج
+  - الأقصر
+  - أسوان
+  - الغردقة
+  - شرم الشيخ
+abroad_places:
+  - dubai
+  - abu dhabi
+  - sharjah
+  - uae
+  - emirates
+  - riyadh
+  - jeddah
+  - dammam
+  - saudi
+  - ksa
+  - qatar
+  - doha
+  - kuwait
+  - bahrain
+  - oman
+  - muscat
+  - jordan
+  - amman
+  - lebanon
+  - beirut
+  - london
+  - uk
+  - united kingdom
+  - germany
+  - berlin
+  - canada
+  - toronto
+  - usa
+  - united states
+  - virginia
+  - netherlands
+  - france
+  - paris
+  - دبي
+  - أبوظبي
+  - أبو ظبي
+  - الشارقة
+  - الإمارات
+  - الرياض
+  - جدة
+  - الدمام
+  - السعودية
+  - قطر
+  - الدوحة
+  - الكويت
+  - البحرين
+  - عمان
+  - مسقط
+  - الأردن
+  - لبنان
+  - بيروت
+  - ليبيا
+  - العراق
+  - اليمن
+  - سوريا
+  - الولايات المتحدة
+  - أمريكا
+  - ألمانيا
+  - كندا
+  - بريطانيا
+judge_candidate: |
+  Candidate: junior, based in Egypt, English and Arabic.
+  Skills: Python, PyTorch, TensorFlow, scikit-learn, OpenCV, YOLO, FastAPI, LLMs and RAG, Docker.
+  Does NOT work with: C#, .NET, Java, PHP or other main stacks outside Python and JavaScript.
+  Wants: AI engineer, machine learning engineer, computer vision engineer, or AI/ML instructor roles.
+  Accepts remote work or on-site work anywhere in Egypt.

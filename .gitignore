@@ -1,0 +1,26 @@
+.env
+data/
+*.session
+__pycache__/
+.venv/
+.superpowers/
+.pytest_cache/
+*.egg-info/
+.venv312/
+
+
+whatsapp/node_modules/
+emails/
+*.docx
+.env.*
+!.env.example
+whatsapp/.wwebjs_*
+*.corrupt
+
+# personal data, never publish
+profile/*
+!profile/*.example.yaml
+*.pdf
+docs/reviews/
+.claude/
+emails/
