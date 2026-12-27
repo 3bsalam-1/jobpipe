@@ -4,7 +4,9 @@ name: checks
 
 on:
   push:
+    branches: ["**"] # a tag runs these through release.yml
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -68,6 +70,7 @@ jobs:
         run: |
           cp .env.example .env
           N8N_ENCRYPTION_KEY=check docker compose --profile ingest config --quiet
+          N8N_ENCRYPTION_KEY=check docker compose -f docker-compose.yml -f docker-compose.images.yml --profile ingest config --quiet
           for f in n8n/workflows/*.json; do python3 -m json.tool "$f" > /dev/null || exit 1; done
 
   images:

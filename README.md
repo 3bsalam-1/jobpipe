@@ -104,6 +104,16 @@ A card arrives with the draft and attachments. Tap **Send**, **Skip**, or **Redo
 - **On GitHub** (`.github/workflows/checks.yml`): every push and pull request runs all tests, searches the whole history for secrets, checks the Compose and workflow files, and builds and starts both Docker images. It uses made-up keys and publishes nothing.
 - **On your PC:** `git config core.hooksPath .githooks` turns on a check that stops a commit holding a private file, or a value from your own `.env` or profile. GitHub cannot check that, because it never sees them. If those files are in another folder, also run `git config jobpipe.privatedir <that folder>`.
 
+## Versions and ready-made images
+
+Each version is on the *Releases* page, with Docker images for Intel/AMD and ARM: `ghcr.io/3bsalam-1/jobpipe-service` and `ghcr.io/3bsalam-1/jobpipe-whatsapp`. To use them instead of building, add the second file to every command:
+
+```
+docker compose -f docker-compose.yml -f docker-compose.images.yml --profile ingest up -d
+```
+
+To publish a version, raise `version` in `service/pyproject.toml`, commit, then `git tag v0.2.0 && git push origin v0.2.0`. GitHub runs all checks first and publishes only when they pass.
+
 ## Job boards
 
 - **Alerts:** create saved searches on LinkedIn, Indeed and Glassdoor with email alerts to the Gmail the pipeline reads. The *board alerts* workflow polls every 15 minutes and posts each email to the service, which parses it into cards, skips ones it has seen, and sends an "apply manually" card, or a draft when the description gives one clear address.

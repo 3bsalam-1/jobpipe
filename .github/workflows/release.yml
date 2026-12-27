@@ -1,0 +1,94 @@
+# Publishes a version: push a tag such as v0.1.0. All checks run first; then both images are built for Intel/AMD and ARM,
+# started once, and published to GitHub's registry; the release page comes last, so it never names an image that is missing.
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag must match the version in the code
+        run: |
+          code=$(sed -n 's/^version = "\(.*\)"$/\1/p' service/pyproject.toml)
+          echo "tag $GITHUB_REF_NAME, code $code"; test "$GITHUB_REF_NAME" = "v$code"
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/checks.yml
+
+  publish:
+    name: Publish ${{ matrix.image }} (${{ matrix.arch }})
+    needs: checks
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [service, whatsapp]
+        arch: [amd64, arm64]
+    env:
+      IMAGE: ${{ matrix.image }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/jobpipe-$IMAGE:${GITHUB_REF_NAME#v}-$ARCH"
+          context=.; [ "$IMAGE" = service ] || context=whatsapp
+          docker build -t "$name" -f "$IMAGE/Dockerfile" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=${GITHUB_REF_NAME#v}" \
+            --label "org.opencontainers.image.licenses=MIT" "$context"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+      - name: Start it once on this processor
+        run: |
+          if [ "$IMAGE" = service ]; then docker run --rm "$NAME" python -c "import platform, jobpipe.api, jobpipe.render, jobpipe.telegram_listener; print(platform.machine())"
+          else docker run --rm "$NAME" sh -c 'uname -m && chromium --version && node -e "require(\"whatsapp-web.js\"); require(\"./lib\")"'; fi
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push -q "$NAME"
+
+  release:
+    name: Release page
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: One name for both processors
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in service whatsapp; do
+            name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/jobpipe-$image"; v=${GITHUB_REF_NAME#v}
+            docker buildx imagetools create -t "$name:$v" -t "$name:latest" "$name:$v-amd64" "$name:$v-arm64"
+          done
+      - name: Create the release
+        run: |
+          owner=${GITHUB_REPOSITORY_OWNER,,}; v=${GITHUB_REF_NAME#v}
+          printf '%s\n' "Docker images for Intel/AMD and ARM:" "" "- \`ghcr.io/$owner/jobpipe-service:$v\`" "- \`ghcr.io/$owner/jobpipe-whatsapp:$v\`" "" \
+            "Setup is in the [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md)." > notes.md
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --title "Jobpipe $v" --notes-file notes.md --generate-notes

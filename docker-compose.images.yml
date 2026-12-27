@@ -1,0 +1,15 @@
+# Use the published images instead of building them:
+#   docker compose -f docker-compose.yml -f docker-compose.images.yml --profile ingest up -d
+# JOBPIPE_VERSION in .env picks a version, for example 0.1.0; without it you get the latest one.
+x-service: &service
+  image: ghcr.io/3bsalam-1/jobpipe-service:${JOBPIPE_VERSION:-latest}
+  build: !reset null
+
+services:
+  service: *service
+  approver: *service
+  listener: *service
+  wuzzuf: *service
+  whatsapp:
+    image: ghcr.io/3bsalam-1/jobpipe-whatsapp:${JOBPIPE_VERSION:-latest}
+    build: !reset null
