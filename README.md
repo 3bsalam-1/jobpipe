@@ -101,7 +101,11 @@ A card arrives with the draft and attachments. Tap **Send**, **Skip**, or **Redo
 
 ## Checks on every commit
 
-- **On GitHub** (`.github/workflows/checks.yml`): every push and pull request runs all tests, searches the whole history for secrets, checks the Compose and workflow files, and builds and starts both Docker images. It uses made-up keys and publishes nothing.
+- **On GitHub** (`.github/workflows/checks.yml`): every push and pull request runs all tests, searches the whole history for secrets, checks the Compose and workflow files, and builds and starts both Docker images. It uses made-up keys and publishes nothing. `main` takes a commit only after these checks passed on it, so push a branch first:
+  ```
+  git switch -c my-change && git push -u origin my-change   # wait until the checks are green
+  git switch main && git merge --ff-only my-change && git push
+  ```
 - **On your PC:** `git config core.hooksPath .githooks` turns on a check that stops a commit holding a private file, or a value from your own `.env` or profile. GitHub cannot check that, because it never sees them. If those files are in another folder, also run `git config jobpipe.privatedir <that folder>`.
 
 ## Versions and ready-made images
@@ -112,7 +116,7 @@ Each version is on the *Releases* page, with Docker images for Intel/AMD and ARM
 docker compose -f docker-compose.yml -f docker-compose.images.yml --profile ingest up -d
 ```
 
-To publish a version, raise `version` in `service/pyproject.toml`, commit, then `git tag v0.2.0 && git push origin v0.2.0`. GitHub runs all checks first and publishes only when they pass.
+To publish a version, raise `version` in `service/pyproject.toml`, bring that commit into `main` as above, then `git tag v0.2.0 && git push origin v0.2.0`. GitHub runs all checks first and publishes only when they pass.
 
 ## Job boards
 
