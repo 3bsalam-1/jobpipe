@@ -1,0 +1,2 @@
+# Shell scripts break with Windows line ends
+.githooks/* text eol=lf

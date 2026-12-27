@@ -1,0 +1,7 @@
+# Used by .github/workflows/checks.yml. The file .env.example is not exempt: a real key pasted there must be found.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SEND_WEBHOOK_SECRET is empty in .env.example; the scanner takes the name on the next line for its value"
+regexes = ['''^N8N_ENCRYPTION_KEY=?$''']

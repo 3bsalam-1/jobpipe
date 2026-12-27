@@ -99,6 +99,11 @@ A card arrives with the draft and attachments. Tap **Send**, **Skip**, or **Redo
 - Matching rules: `profile/policy.yaml`. The title keyword lists in `service/jobpipe/alerts.py` (which words mean AI, vision, teaching or a non-tech role, and which languages and stacks are rejected) are still in code.
 - Tests: `cd service && python -m pytest -q` (they use `profile/profile.example.yaml`; set `JOBPIPE_PROFILE` to test your own). WhatsApp: `cd whatsapp && npm test`.
 
+## Checks on every commit
+
+- **On GitHub** (`.github/workflows/checks.yml`): every push and pull request runs all tests, searches the whole history for secrets, checks the Compose and workflow files, and builds and starts both Docker images. It uses made-up keys and publishes nothing.
+- **On your PC:** `git config core.hooksPath .githooks` turns on a check that stops a commit holding a private file, or a value from your own `.env` or profile. GitHub cannot check that, because it never sees them. If those files are in another folder, also run `git config jobpipe.privatedir <that folder>`.
+
 ## Job boards
 
 - **Alerts:** create saved searches on LinkedIn, Indeed and Glassdoor with email alerts to the Gmail the pipeline reads. The *board alerts* workflow polls every 15 minutes and posts each email to the service, which parses it into cards, skips ones it has seen, and sends an "apply manually" card, or a draft when the description gives one clear address.

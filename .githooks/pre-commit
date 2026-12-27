@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stops a commit that holds a private file, or a value from your own .env or profile. GitHub cannot check that: it never sees them.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# If your .env and profile are in another folder:  git config jobpipe.privatedir /path/to/that/folder
+root=$(git rev-parse --show-toplevel) || exit 1
+JOBPIPE_PRIVATE_DIR=$(git config jobpipe.privatedir)
+export JOBPIPE_PRIVATE_DIR
+for py in "$JOBPIPE_PYTHON" "$root"/.venv*/bin/python "$root"/.venv*/Scripts/python.exe "$JOBPIPE_PRIVATE_DIR"/.venv*/Scripts/python.exe "$JOBPIPE_PRIVATE_DIR"/.venv*/bin/python python3 python; do
+  [ -n "$py" ] && "$py" -c "import pytest, yaml" 2>/dev/null || continue
+  cd "$root/service" && "$py" -m pytest -q -p no:cacheprovider tests/test_no_private_values.py && exit 0
+  echo "Commit stopped: see the file named above." >&2
+  exit 1
+done
+echo "Commit stopped: the check needs Python with pytest and pyyaml (pip install pytest pyyaml)." >&2
+exit 1

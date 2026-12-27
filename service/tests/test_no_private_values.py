@@ -1,4 +1,5 @@
 """Nothing from your own .env or profile may end up in a committed file. Skipped where there is no .env (a fresh clone, CI)."""
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -7,8 +8,11 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+PRIVATE = Path(os.environ.get("JOBPIPE_PRIVATE_DIR") or ROOT)  # where your .env and profile are, when this clone has none
 GENERIC = {"location_display", "tags", "skills", "headline", "title", "languages", "degree", "detail", "email_heading"}  # shared by many people
 RUN = 7  # this many words in a row from your profile are your wording, not a coincidence
+PRIVATE_FILES = re.compile(r"(^|/)\.env(?!\.example$)|\.(session(-journal)?|db|sqlite3?|pdf|docx|pem|key)$|^(data|emails|docs/reviews)/"
+                           r"|^profile/(?!.*\.example\.yaml$)|(^|/)(\.wwebjs_|node_modules/|\.venv)", re.I)
 PRIVATE_KEYS = re.compile(r"KEY|TOKEN|SECRET|HASH|_ID$|CHANNELS")
 
 
@@ -64,8 +68,23 @@ def test_it_finds_copied_wording_dates_and_names():
     assert copied(mine, files) == ["profile.experience[0].bullets[0].text in a.md", "profile.experience[0].period in b.md"]
 
 
+@pytest.mark.parametrize("name,private", [
+    (".env", True), (".env.local", True), (".env.example", False), ("data/jobs.db", True), ("x/me.session", True), ("CV.docx", True),
+    ("profile/profile.yaml", True), ("profile/profile.example.yaml", False), ("docs/design.md", False), ("service/jobpipe/profile.py", False)])
+def test_which_files_are_private(name, private):
+    assert bool(PRIVATE_FILES.search(name)) is private
+
+
+def test_no_private_file_is_committed():
+    """Also with `git add -f`, which ignores .gitignore."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a git clone")
+    names = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    assert [n for n in names if PRIVATE_FILES.search(n)] == []
+
+
 def test_no_private_value_is_in_a_committed_file():
-    env, profile = ROOT / ".env", ROOT / "profile" / "profile.yaml"
+    env, profile = PRIVATE / ".env", PRIVATE / "profile" / "profile.yaml"
     if not env.is_file():
         pytest.skip("no .env here")
     names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
